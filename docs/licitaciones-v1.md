@@ -1,13 +1,13 @@
 # Licitaciones v1
 
 Todas las consultas de licitaciones, abiertas y v1, requieren el header
-`x-api-key: <API_KEY>` individual. La clave compartida anterior se retira al
-activar esta versión, sin camino legacy. Ver [conexión y límites](integracion.md).
+`x-api-key: <API_KEY>` individual. Revisa [la guía de conexión y límites](integracion.md).
 
 ## Consultas disponibles
 
 | GET | Qué entrega |
 |---|---|
+| `/api/licitaciones` | Licitaciones abiertas según su fecha de cierre |
 | `/api/v1/licitaciones/catalog` | Días disponibles, cantidad de detalles y estado |
 | `/api/v1/licitaciones/index?dia=YYYY-MM-DD` | Códigos de un día |
 | `/api/v1/licitaciones` | Registros de un día, con filtros y paginación |

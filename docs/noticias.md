@@ -1,20 +1,20 @@
 # Noticias completas y sincronización
 
-Contrato de próxima activación. Todas estas consultas requieren `x-api-key`;
-ver [conexión y límites](integracion.md). Incluye noticias digitales e impresas
-sin filtros por tipo o medio. La Tercera papel y La Segunda mantienen sus
-endpoints específicos de ediciones y portadas.
+Todas estas consultas requieren `x-api-key`. Incluyen noticias digitales e
+impresas. Consulta las ediciones y portadas de La Segunda y La Tercera en
+[la referencia de prensa](medios.md#prensa).
 
-## Listado compatible
+## Listado de noticias recientes
 
 ```http
 GET <BASE_URL>/api/noticias?hours=24&limit=100
 x-api-key: <API_KEY>
 ```
 
-Devuelve el arreglo JSON existente. hours: 1–72, predeterminado 14; limit:
-1–500, predeterminado 200. Orden: scraped_at descendente. Para recuperar todo
-el conjunto usar sincronización: esta modalidad conserva su máximo por consulta.
+Devuelve un arreglo JSON. `hours` acepta de 1 a 72 horas (14 por defecto) y
+`limit` acepta de 1 a 500 noticias (200 por defecto). La ventana y el orden
+se basan en `scraped_at`, con las más recientes primero. Para recorrer todo
+el histórico disponible, usa la sincronización.
 
 Campos existentes: id, url_hash, title, content, url, source, image_url,
 published_at, scraped_at, raw_source_name. También entrega:
@@ -30,9 +30,9 @@ published_at, scraped_at, raw_source_name. También entrega:
 | version | Versión creciente de la noticia, conservando su id |
 | changed_at | Fecha/hora del cambio visible registrado en Impakt |
 
-Un cuerpo ausente nunca se sustituye por la bajada. Consultar no dispara
-scraping ni recuperación del cuerpo. Las fechas pueden ser null; para precisión
-day no interpretar la medianoche como hora editorial.
+Si el cuerpo no está disponible, `body` es `null` y `body_status` es
+`unavailable`. Las fechas pueden ser `null`. Con precisión `day`, la hora
+es convencional y solo se conoce la fecha de publicación.
 
 ## Descarga inicial e incremental
 
@@ -82,27 +82,19 @@ x-api-key: <API_KEY>
 4. Con has_more=false, guardar igualmente next_cursor y usarlo para consultar
    novedades. Sin cambios: noticias=[] y has_more=false, con cursor para seguir.
 
-El ID no cambia cuando llega un cuerpo o autor. Si pasó de versión 1 a 3 entre
-consultas, se entrega directamente 3; no es un archivo de versiones intermedias.
-La primera versión que reciba un cliente puede ser mayor que 1. La misma noticia
-puede reaparecer actualizada; ignorar repeticiones de una versión ya guardada.
-
-El cursor sigue incorporación y cambios, no la fecha editorial: una noticia
-publicada antes pero incorporada después no se pierde por su published_at. Cada
-página es consistente, pero el dataset no queda congelado entre páginas; una
-noticia modificada puede moverse hacia adelante y entregarse posteriormente.
-No construir ni interpretar cursores en el cliente.
+Si una noticia vuelve a aparecer con el mismo `id`, guarda la versión más alta.
+La sincronización entrega la versión disponible al consultar, por lo que pueden
+saltarse números intermedios. Trata el cursor como un valor opaco y usa
+siempre el último que guardaste.
 
 ## Parámetros y retención
 
-sync=true conserva limit de 1–500, predeterminado 200. No combinar con hours ni
-user_id: devuelve 400. cursor sin sync también devuelve 400.
+`sync=true` admite `limit` de 1 a 500, con 200 por defecto. Usa `hours`
+solo en el listado reciente y `cursor` solo en sincronización.
 
-El cursor expira a los 90 días de emisión. Un 410 indica que debe reiniciarse sin
-cursor y reconciliar el histórico disponible por ID; no mezclar cursores viejos.
-También puede ocurrir tras reconstruir la instancia. En una recarga por
-reconstrucción usar el estado actual del servidor, sin comparar versiones de
-épocas distintas.
+El cursor vence a los 90 días de emitido. Si recibes un `410`, vuelve a
+consultar con `sync=true` sin cursor y reconcilia el histórico disponible por
+`id` con el estado devuelto por la API.
 
 La retención se mide por scraped_at; una actualización no extiende la vida de la
 noticia. No se recupera información ya eliminada ni se emiten eventos de borrado.

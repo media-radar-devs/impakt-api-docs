@@ -1,29 +1,24 @@
-# API Impakt
+# API de Impakt
 
-Consultas de noticias, tendencias, cobertura de medios, ediciones de prensa y licitaciones.
+Consulta noticias de medios digitales e impresos, licitaciones de Mercado Público,
+tendencias, cobertura y ediciones de prensa.
 
-**Documentación 2.0 · próxima activación · 18 de noviembre de 2026**
+> Esta guía describe la nueva versión. Si ya tienes una integración, Impakt te
+> confirmará cuándo usar la clave nueva.
 
-Esta revisión está preparada en local. La producción anterior sigue vigente hasta
-coordinar el cambio con los consumidores y activar la nueva versión. La clave
-anterior de licitaciones será retirada sin un camino legacy.
+Para empezar, solicita a [equipo@impaktmedia.cl](mailto:equipo@impaktmedia.cl)
+la URL base HTTPS y tu clave individual. Envía la clave en el encabezado
+`x-api-key`. La misma clave sirve para toda la API comercial. La consulta de
+cobertura es pública.
 
-| Información | Qué entrega | Referencia |
-|---|---|---|
-| Licitaciones v1 | Catálogo por día, códigos, registros filtrados y detalle | [Licitaciones](docs/licitaciones-v1.md) |
-| Noticias | Cuerpos completos, autores, impresos y sincronización por ID/versión | [Noticias](docs/noticias.md) |
-| Tendencias | Últimas capturas de Google y X | [Medios](docs/medios.md#tendencias) |
-| Cobertura | Último análisis de temas en medios | [Medios](docs/medios.md#cobertura) |
-| Prensa | Ediciones de La Segunda y La Tercera, artículos y portadas | [Medios](docs/medios.md#prensa) |
+| Información | Qué puedes consultar |
+|---|---|
+| [Noticias](docs/noticias.md) | Noticias recientes y sincronización de novedades por cursor |
+| [Licitaciones](docs/licitaciones-v1.md) | Licitaciones abiertas, catálogo histórico, filtros, resúmenes y detalle |
+| [Tendencias y cobertura](docs/medios.md) | Tendencias de Google y X y el último análisis disponible |
+| [Ediciones de prensa](docs/medios.md#prensa) | Artículos y portadas de La Segunda y La Tercera |
 
-## Comenzar
+Las consultas usan `GET`. Las respuestas son JSON, salvo las portadas, que
+se entregan en JPEG. Los ejemplos usan marcadores y datos ilustrativos.
 
-1. Revisar la [guía de conexión](docs/integracion.md).
-2. Seleccionar las consultas de la referencia correspondiente.
-3. Coordinar la [habilitación](docs/puesta-en-marcha.md) con **equipo@impaktmedia.cl**.
-
-Las consultas usan HTTPS y GET. Las respuestas son JSON, salvo las portadas, que se entregan en JPEG.
-
-En los ejemplos, `<BASE_URL>` es la dirección de conexión y `<API_KEY>` la clave entregada durante la habilitación. Los datos de ejemplo son ilustrativos.
-
-Toda la API comercial requiere una clave individual en `x-api-key`; `/api/cobertura` permanece público. Límite compartido de 60 solicitudes por minuto por clave y ráfaga de 10; ver [conexión y límites](docs/integracion.md).
+[Primera consulta y manejo de errores](docs/integracion.md) · [Habilitación y soporte](docs/puesta-en-marcha.md)

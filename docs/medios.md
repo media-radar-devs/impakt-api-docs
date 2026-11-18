@@ -1,7 +1,7 @@
 # Información de medios
 
 Salvo `/api/cobertura`, todas las rutas siguientes requieren el header
-`x-api-key: <API_KEY>` individual. Contrato preparado para próxima activación.
+`x-api-key: <API_KEY>` individual.
 
 ## Consultas disponibles
 
