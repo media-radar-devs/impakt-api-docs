@@ -9,6 +9,8 @@ seguro y, si corresponde, te informará la fecha del cambio. Si ya usas la API
 de licitaciones, configura la clave nueva para esa fecha. La clave anterior
 dejará de funcionar al activarse la nueva versión.
 
+Si necesitas una solución a medida, cuéntanos qué datos requiere tu integración.
+
 Prueba primero el [catálogo de licitaciones](licitaciones-v1.md#catálogo) o
 una [página de noticias](noticias.md#descarga-inicial-e-incremental). Comprueba
 que puedes recorrer páginas, guardar avances y retomar una descarga tras un
