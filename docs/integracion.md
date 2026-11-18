@@ -1,15 +1,20 @@
 # Conexión y uso
 
-Realice las consultas desde el servidor de su aplicación. Guarde las claves en configuración segura y evite exponerlas en el navegador o en registros de ejecución. Para consumo directo desde un navegador, coordine los dominios permitidos con Impakt.
+Contrato de próxima activación, preparado localmente. Coordinar la transición
+antes de cambiar las consultas productivas. Realice consultas desde el servidor
+de su aplicación; no exponga la clave en el navegador, URLs ni registros.
 
 ## Autenticación
 
-| Consultas | Autenticación HTTP |
+| Consultas | Autenticación |
 |---|---|
-| `/api/v1/licitaciones` y sus rutas de catálogo, índice y detalle | Header `x-api-key` |
-| Medios y `/api/licitaciones` | Sin clave |
+| Noticias, tendencias, prensa, portadas y licitaciones (abiertas y v1) | `x-api-key: <API_KEY>` individual |
+| `/api/cobertura` | Pública |
 
-## Primera consulta
+Una clave individual da acceso a toda la API comercial y puede revocarse.
+La clave anterior de licitaciones deja de ser válida al activar esta versión;
+no se conserva una excepción legacy. El consumidor debe recibir y configurar
+su clave nueva por un canal seguro antes del cambio coordinado.
 
 ```http
 GET <BASE_URL>/api/v1/licitaciones/catalog
@@ -17,27 +22,52 @@ Accept: application/json
 x-api-key: <API_KEY>
 ```
 
-El catálogo devuelve los días disponibles. Use una fecha del catálogo para consultar el [listado de licitaciones](licitaciones-v1.md).
+Las credenciales de usuario del dashboard son independientes: su JWT no
+reemplaza una clave comercial, ni una clave comercial permite leer feeds
+privados de otros usuarios. No utilizar user_id en integraciones comerciales.
 
-## Reglas de consumo
+## Límites y reintentos
 
-- Envíe días como `YYYY-MM-DD` y filtros de fecha/hora como ISO 8601, con zona horaria cuando incluya horas.
-- Envíe una fecha explícita para procesos diarios; los valores predeterminados utilizan la fecha del servidor.
-- En licitaciones, use `limit` y `offset` y actualice registros por `external_id` o `CodigoExterno`.
-- En noticias, deduplique por `id`.
-- Admita campos opcionales con `null` y arreglos vacíos.
-- Para errores de red o `5xx`, aplique reintentos limitados con espera creciente. Ante `4xx`, revise la solicitud antes de repetirla.
+- Máximo 60 solicitudes aceptadas por clave en cualquier ventana de 60 segundos,
+  sumando todos los productos, rutas e instancias del servicio.
+- Hasta 10 solicitudes juntas; el presupuesto de ráfaga se recupera a una por
+  segundo, sin superar el máximo de la ventana. No hay máximo diario de noticias.
+- Al exceder, `429` con header `Retry-After` en segundos. Esperar lo indicado y
+  repetir la misma consulta y cursor; la respuesta de límite no contiene una
+  nueva página. Las solicitudes rechazadas por límite no consumen más cupo.
+- Una solicitud autenticada que llega a la consulta cuenta aunque después
+  devuelva un error de parámetros o del servicio.
+- Ante red o `5xx`, usar reintentos limitados con espera creciente. Ante 403,
+  comprobar la credencial; no reintentar en bucle. Un 503 no habilita acceso
+  alternativo sin clave.
 
-## Respuestas y errores
+## Consumo de datos
 
-| HTTP | Interpretación |
+Enviar fechas como YYYY-MM-DD y fechas/horas ISO 8601, con zona horaria cuando
+corresponda. Especificar día para procesos diarios: el valor predeterminado usa
+la fecha del servidor. Admitir campos opcionales null y arreglos vacíos.
+
+En licitaciones, usar limit/offset y guardar por external_id/CodigoExterno. El
+contrato completo y sus campos se conserva; sin limit se entregan todos los
+coincidentes. En noticias, usar [sincronización](noticias.md) para obtener todo:
+guardar por id/version y confirmar cursor solo tras persistir cada página.
+
+## Errores y caché
+
+| HTTP | Significado |
 |---|---|
-| `200` | Consulta correcta; puede devolver resultados vacíos |
-| `400` | Modo o filtro inválido |
-| `403` | Clave de licitaciones ausente o incorrecta |
-| `404` | Detalle o portada no disponible |
-| `422` | Parámetro inválido o fuera de rango |
-| `503` | Consulta temporalmente no habilitada |
-| Otros `5xx` | Error del servicio |
+| 200 | Consulta correcta, posiblemente vacía |
+| 400 | Modo, filtro, cursor o combinación de parámetros inválidos |
+| 403 | Clave ausente, incorrecta o revocada |
+| 404 | Detalle o portada no disponible |
+| 410 | Cursor expirado/incompatible; reiniciar sincronización por ID |
+| 422 | Parámetro inválido o fuera de rango |
+| 429 | Límite excedido; respetar Retry-After |
+| 503 | Verificación de acceso/configuración temporalmente no disponible |
+| Otros 5xx | Error de servicio |
 
-Los errores pueden incluir `detail` como texto o arreglo. Admita también respuestas de error en texto. Para soporte, conserve la ruta, el código HTTP y la hora de la consulta.
+Los errores incluyen detail como texto o arreglo; admitir también errores en
+texto. Para soporte conservar ruta, estado HTTP y hora, nunca la clave.
+JSON autenticado usa caché privada sin almacenamiento compartido. Portadas
+conservan una hora de caché, ahora privada y separada por x-api-key. Revocar
+impide nuevas consultas autorizadas; no elimina copias ya descargadas.
