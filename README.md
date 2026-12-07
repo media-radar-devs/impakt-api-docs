@@ -6,8 +6,9 @@ tendencias, cobertura y ediciones de prensa.
 > Esta guía describe la nueva versión. Si ya tienes una integración, Impakt te
 > confirmará cuándo usar la clave nueva.
 
-Para empezar, solicita a [equipo@impaktmedia.cl](mailto:equipo@impaktmedia.cl)
-la URL base HTTPS y tu clave individual. Envía la clave en el encabezado
+Para empezar, solicita acceso en la sección API del dashboard y crea tu clave
+individual (más detalles en la [puesta en marcha](docs/puesta-en-marcha.md)). Si no
+tienes cuenta, escribe a [equipo@impaktmedia.cl](mailto:equipo@impaktmedia.cl). Envía la clave en el encabezado
 `x-api-key`. La misma clave sirve para toda la API comercial. La consulta de
 cobertura es pública.
 
